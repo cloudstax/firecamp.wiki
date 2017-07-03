@@ -10,6 +10,8 @@ The OpenManage platform is built on top of Clouds and Container Orchestration fr
 
 The following picture illustrates the OpenManage platform's architecture.
 
+![Architecture](https://s3.amazonaws.com/cloudstax/docs/openmanage+arch.png)
+
 # Components
 The OpenManage platform has 5 major components.
 
