@@ -10,29 +10,29 @@ The OpenManage platform is built on top of Clouds and Container Orchestration fr
 
 The following picture illustrates the OpenManage platform's architecture.
 
-![](https://s3.amazonaws.com/cloudstax/docs/openmanage+architecture.png)
-
 # Components
 The OpenManage platform has 5 major components.
 
 ## A Key-Value Database
-The database keeps the service's attributes, including the service uuid, the number of members, every member's data volume and config files, etc. There are 2 requirements for the database: 1) conditional creation/update (create-if-not-exist and update-if-match). 2) strong consistency on get/list. The customer is free to use the databases they are familiar with, as long as the database supports these 2 requirements. The platform has built-in support for a simple controldb and AWS DynamoDB. More databases will be supported in the future.
+The database is the central place to store all stateful services related key values. The database keeps the service's attributes, including the service uuid, the number of members, every member's data volume and config files, etc. 
+
+There are 2 requirements for the database: 1) conditional creation/update (create-if-not-exist and update-if-match). 2) strong consistency on get/list. The customer is free to use the databases they are familiar with, as long as the database supports these 2 requirements. The platform has built-in support for a simple controldb and AWS DynamoDB. More databases will be supported in the future.
 
 ## The DNS Service
-Every service member will have a unique DNS name. No matter where the container runs at, the platform will keep the DNS server updated. So the members could always talk with each other.
+Every node will periodically refresh the DNS updates from the DNS service. Every service member will have a unique DNS name. No matter where the container runs at, the platform will keep the DNS server updated. So the members could always talk with each other.
 
 ## The Volume Driver
-The platform assigns a uuid for every service. When creating the service in the underline container orchestration framework, the service uuid is passed to the volume driver. When a container starts, the volume driver will talk with the database to find out which member the container serves, updates the DNS record, and mounts the data volume. By this, the service will recognize the new container as the original member.
+The Volume Driver is the central coordinator between the container orchestration framework and the OpenManage platform.
+
+When the container orchestration framework schedules a service container to a worker node, the volume driver will talk with the database to find out which member the container serves, updates the DNS record, and mounts the data volume. By this, the service will recognize the new container as the original member.
 
 ## The Catalog Service
-The Catalog service deeply integrates with the stateful services for the deployment, upgrade, scale, and data management. Users can deploy a stateful service with one cli command. When users ask to upgrade the stateful service, the Catalog service will perform the service aware upgrade. For example, when upgrade a MongoDB ReplicaSet, the Catalog service will automatically detect who is the primary member, upgrade it first, and then upgrade other members one by one.
+The Catalog service deeply integrates with the stateful services for the deployment, upgrade, scale, data management, etc. Users can deploy a stateful service with one cli command. For example, the catalog service supports MongoDB ReplicaSet. The customer could click to deploy a 3 replicas MongoDB cluster on 3 availability zones of one AWS region. The Catalog service will store the service information in the Key-Value Database and manage the corresponding services/tasks on the underline container orchestration framework.
 
-The platform provides a catalog of built-in services, that could be easily deployed by a single command. For example, the catalog service supports MongoDB ReplicaSet. The customer could click to deploy a 3 replicas MongoDB cluster on 3 availability zones of one AWS region.
+When users ask to upgrade the stateful service, the Catalog service will perform the service aware upgrade. For example, when upgrade a MongoDB ReplicaSet, the Catalog service will automatically detect who is the primary member, upgrade it first, and then upgrade other members one by one.
+
+The Catalog service will also control the service scale, data management, etc.
 
 ## The Common Services
-
-# Workflow
-
-![](https://s3.amazonaws.com/cloudstax/docs/openmanage+work+flow.png)
-
+The platform includes a set of common services to better serve the stateful services. The common services include the service aware logging, monitoring, security, etc. As the platform binds the container with one member, the platform could naturally provide the service aware monitoring. No matter where the container of one service member moves and how many times it move, the platform keeps tracking a member's logs and metrics for the member. The platform also enforces the security. For example, restrict the access to the nodes where the stateful services run on. Only the nodes in the allowed security group could access the stateful services. 
 
