@@ -5,9 +5,10 @@ The platform is built on top of all popular container orchestration frameworks, 
 
 With OpenManage, you are able to quickly and efficiently respond to the stateful service demands:
 * Deploy a stateful service quickly.
+* Handle the failure automatically.
 * Scale the stateful service on the fly.
 * Upgrade the stateful service smoothly.
 * Manage the stateful service data easily.
-* Move from one cloud to another easily.
+* Move from one cloud to another freely.
 
 The OpenManage platform is one step towards the free Serverless computing. The customer could easily run any service with no management overhead on any Cloud. Currently the platform has built-in integrations for MongoDB and PostgreSQL. MySQL and Cassandra are coming soon. More services will be integrated in the future.
