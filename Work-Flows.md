@@ -1,3 +1,6 @@
+* [Service Scheduling Flow](https://github.com/cloudstax/openmanage/wiki/Work-Flows#service-scheduling-flow)
+* [Service Creation Flow](https://github.com/cloudstax/openmanage/wiki/Work-Flows#service-creation-flow)
+
 # Service Scheduling Flow
 When service starts running or service container moves from one node to another, the container orchestration framework will schedule the container to one node. The container will invoke the OpenManage volume driver. The OpenManage volume driver will talk with the OpenManage KeyValue DB to find out which member the container belongs to. Then the volume driver will update the member DNS record to the DNS Service and mount the volume to the local worker node.
 
