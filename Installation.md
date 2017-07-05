@@ -1,7 +1,8 @@
-# Installation in AWS
+# Installation on AWS
 ## Install the OpenManage Cluster
 The OpenManage cluster could be easily installed using AWS CloudFormation. The CloudFormation template will create an ECS cluster with 3 AutoScaleGroups on 3 AvailabilityZones. So the stateful services such as MongoDB could have 3 replicas on 3 AvailabilityZones, to tolerate the single availability zone failure.
 
+AWS AutoScaleGroup supports multiple availability zone in a single group. Auto Scaling attempts to distribute instances evenly between the Availability Zones by attempting to launch new instances in the Availability Zone with the fewest instances. If the attempt fails, however, Auto Scaling attempts to launch the instances in another Availability Zone until it succeeds. The template creates 3 AutoScaleGroups to ensure the instance only runs on the target zone, and avoid the unnecessary instance when one zone fails. 
 
 Follow the steps to create a cluster:
 1. Go to [AWS CloudFormation](https://console.aws.amazon.com/cloudformation/), click "Create New Stack".
@@ -9,9 +10,7 @@ Follow the steps to create a cluster:
 
 ![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+SelectTemplate.png)
 
-3. "Specify Details"
-
-Click "Next" after specifying the details.
+3. "Specify Details": specify below fields, then click "Next".
 * Specify the "Stack name", such as "t1".
 
   ![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+StackName.png)
@@ -42,21 +41,42 @@ Click "Next" after specifying the details.
 ![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+AckIAM.png)
 
 ## Install the Application Cluster
-The template will create the EcsAccessSecurityGroup to protect the access the stateful services running on the ECS cluster. You could get the EcsAccessSecurityGroup from the CloudFormation Stack output. You could run the application node on the EcsAccessSecurityGroup. Also a Bastion AutoScaleGroup is created and is the only one that could ssh to the ECS cluster nodes. The Bastion AutoScaleGroup could access the OpenManage manage http server as well.
+The application could be run on a separate cluster or the OpenManage cluster. The nodes in the OpenManage Cluster could access the stateful services. The CloudFormation template also creates the EcsAccessSecurityGroup to protect the outside access to the stateful services running on the OpenManage cluster. You could create the application nodes on the EcsAccessSecurityGroup and the same VPC with the OpenManage cluster.
 
+The EcsAccessSecurityGroup and VPCID could be found in the CloudFormation Stack output. 
+
+![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+outputs.png)
 
 ## Delete the OpenManage Cluster
-The OpenManage manage server will create the HostedZone in AWS Route53. When the created stack is deleted, all related resources, except the Route53 HostedZone, will be deleted. All DNS records need to be deleted before deleting the HostedZone. Deleting a DNS record requires to specify the current mapping from the DNS record name to the node's IP address. Unfortunately the CloudFormation stack is not able to know this mapping. So it could not delete the DNS record. Please manually delete the DNS records and the HostedZone after deleting the stack.
+You could simply delete the CloudFormation stack, which will delete all resources created by the stack. **If any stateful service is created, you would have to use openmanage-service-cli to delete the service first. Or else the stack deletion will fail.**
 
+The OpenManage cluster creates the HostedZone in AWS Route53. When the created stack is deleted, all related resources, except the Route53 HostedZone, will be deleted. All DNS records need to be deleted before deleting the HostedZone. Deleting a DNS record requires to specify the current mapping from the DNS record name to the node's IP address. Unfortunately the CloudFormation stack is not able to know this mapping. So it could not delete the DNS record. **Please manually delete the DNS records and the HostedZone after deleting the stack.**
 
-After the stack is created, could ssh to the Bastion node or one ECS cluster node, get the [OpenManage service cli](https://s3.amazonaws.com/cloudstax/openmanage/releases/alpha/packages/openmanage-service-cli). Then you could create the MongoDB ReplicaSet or PostgreSQL cluster.
+# The OpenManage Service CLI
+A Bastion AutoScaleGroup is created and is the only one that could SSH to the ECS cluster nodes, and access the OpenManage manage server. The nodes in the OpenManage Cluster could also access the manage server.
 
-For example, the ECS cluster "test" is created at region us-east-1. To create a 3 replias MongoDB ReplicaSet with 100GB volume for every replica, run:
+After the stack is created, could ssh to the Bastion node, get the OpenManage service cli.
 
-  `openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=test -service-name=mymongo -replicas=3 -volume-size=100`
+  `wget https://s3.amazonaws.com/cloudstax/openmanage/releases/alpha/packages/openmanage-service-cli` 
 
-To create a 3 nodes PostgreSQL cluster, with 100GB volume for every replica, run:
+## Create the Stateful Service
+The MongoDB or PostgreSQL cluster could be simply created using the openmanage-service-cli. In case the service creation command fails, could simply retry it.
 
-  `openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=test -service-name=mypg -replicas=3 -volume-size=100`
+For example, the ECS cluster "t1" is created at region us-east-1. To create a 3 replias MongoDB cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is dbadmin/changeme. Run:
 
-In case the service creation command fails, could simply retry it.
+  `openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -admin=dbadmin -passwd=changeme`
+
+To create a 3 nodes PostgreSQL cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is postgres/changeme, and the PostgreSQL replication user/password is repluser/replpassword. Run:
+
+  `openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword`
+
+For more details, please refer to [Tutorials](https://github.com/cloudstax/openmanage/wiki/Tutorials)
+
+## Delete the Stateful Service
+The service could be deleted by one command. For example, to delete the MongoDB or PostgreSQL cluster, run:
+
+  `openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo`
+
+  `openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg`
+
+**The service deletion will NOT delete the service volumes. Instead, it returns the volumes. You would need to delete the volumes by yourself.** This is to avoid the potential service deletion by mistake.
