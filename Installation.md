@@ -1,3 +1,11 @@
+* [Installation on AWS](https://github.com/cloudstax/openmanage/wiki/Installation#installation-on-aws)
+  * [Install the OpenManage Cluster](https://github.com/cloudstax/openmanage/wiki/Installation#install-the-openmanage-cluster)
+  * [Install the Application Cluster](https://github.com/cloudstax/openmanage/wiki/Installation#install-the-application-cluster)
+  * [Delete the OpenManage Cluster](https://github.com/cloudstax/openmanage/wiki/Installation#delete-the-openmanage-cluster)
+* [The OpenManage Service CLI](https://github.com/cloudstax/openmanage/wiki/Installation#the-openmanage-service-cli)
+  * [Create the Stateful Service](https://github.com/cloudstax/openmanage/wiki/Installation#create-the-stateful-service)
+  * [Delete the Stateful Service](https://github.com/cloudstax/openmanage/wiki/Installation#delete-the-stateful-service)
+
 # Installation on AWS
 ## Install the OpenManage Cluster
 The OpenManage cluster could be easily installed using AWS CloudFormation. The CloudFormation template will create an ECS cluster with 3 AutoScaleGroups on 3 AvailabilityZones. So the stateful services such as MongoDB could have 3 replicas on 3 AvailabilityZones, to tolerate the single availability zone failure.
