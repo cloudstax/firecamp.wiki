@@ -71,20 +71,24 @@ After the stack is created, could ssh to the Bastion node, get the OpenManage se
 The MongoDB or PostgreSQL cluster could be simply created using the openmanage-service-cli. In case the service creation command fails, could simply retry it.
 
 For example, the ECS cluster "t1" is created at region us-east-1. To create a 3 replias MongoDB cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is dbadmin/changeme. Run:
-
-  `openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -admin=dbadmin -passwd=changeme`
+```
+openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -admin=dbadmin -passwd=changeme
+```
 
 To create a 3 nodes PostgreSQL cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is postgres/changeme, and the PostgreSQL replication user/password is repluser/replpassword. Run:
-
-  `openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword`
+```
+openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword
+```
 
 For more details, please refer to [Tutorials](https://github.com/cloudstax/openmanage/wiki/Tutorials)
 
 ## Delete the Stateful Service
 The service could be deleted by one command. For example, to delete the MongoDB or PostgreSQL cluster, run:
-
-  `openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo`
-
-  `openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg`
+```
+openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo
+```
+```
+openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg
+```
 
 **The service deletion will NOT delete the service volumes. Instead, it returns the volumes. You would need to delete the volumes by yourself.** This is to avoid the potential service deletion by mistake.
