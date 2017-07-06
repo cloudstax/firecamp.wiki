@@ -68,7 +68,7 @@ After the stack is created, could ssh to the Bastion node, get the OpenManage se
   `wget https://s3.amazonaws.com/cloudstax/openmanage/releases/alpha/packages/openmanage-service-cli` 
 
 ## Create the Stateful Service
-The MongoDB or PostgreSQL cluster could be simply created using the openmanage-service-cli. In case the service creation command fails, could simply retry it.
+The MongoDB or PostgreSQL cluster could be simply created using the openmanage-service-cli. In case the service creation command fails, could simply retry it. **It is recommended that you should change the root user's password after the service is created.**
 
 For example, the ECS cluster "t1" is created at region us-east-1. To create a 3 replias MongoDB cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is dbadmin/changeme. Run:
 ```
