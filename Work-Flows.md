@@ -4,7 +4,7 @@
 # Service Scheduling Flow
 When service starts running or service container moves from one node to another, the container orchestration framework will schedule the container to one node. The container will invoke the OpenManage volume driver. The OpenManage volume driver will talk with the OpenManage KeyValue DB to find out which member the container belongs to. Then the volume driver will update the member DNS record to the DNS Service and mount the volume to the local worker node.
 
-![Service Scheduling Flow](https://s3.amazonaws.com/cloudstax/docs/openmanage+service+scheduling+flow.png)
+![Service Scheduling Flow](https://s3.amazonaws.com/cloudstax/openmanage/docs/service+scheduling+flow.png)
 
 # Service Creation Flow
 Users send the service creation request to the Catalog service. The Catalog service creates the volumes, such as AWS EBS volume, assigns the DNS names to each member, and persists the service related metadata into the OpenManage KeyValue DB. 
@@ -13,4 +13,4 @@ Then the Catalog service talks with the underline container orchestration framew
 
 After the service is created and initialized, the Catalog service returns success to the user.
 
-![Service Creation Flow](https://s3.amazonaws.com/cloudstax/docs/openmanage+service+creation+flow.png)
+![Service Creation Flow](https://s3.amazonaws.com/cloudstax/openmanage/docs/service+creation+flow.png)
