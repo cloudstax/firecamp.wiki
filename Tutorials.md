@@ -1,3 +1,13 @@
+* [MongoDB Tutorials](https://github.com/cloudstax/openmanage/wiki/Tutorials#mongodb-tutorials)
+  * [Create a MongoDB service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-mongodb-service)
+  * [Find out the current master](https://github.com/cloudstax/openmanage/wiki/Tutorials#find-out-the-current-master)
+  * [Create the user and user db](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-the-user-and-user-db)
+  * [Connect to the user db](https://github.com/cloudstax/openmanage/wiki/Tutorials#connect-to-the-user-db)
+* [PostgreSQL Tutorials](https://github.com/cloudstax/openmanage/wiki/Tutorials#postgresql-tutorials)
+  * [Create a PostgreSQL service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-postgresql-service)
+  * [Create the user and user db](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-the-user-and-user-db-1)
+  * [Connect to the user db](https://github.com/cloudstax/openmanage/wiki/Tutorials#connect-to-the-user-db-1)
+
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/openmanage/tree/master/catalog/mongodb) describes the details about the OpenManage MongoDB internal.
 
