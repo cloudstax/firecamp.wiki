@@ -1,8 +1,7 @@
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/openmanage/tree/master/catalog/mongodb) describes the details about the OpenManage MongoDB internal.
 
-**1. Create a MongoDB service**
-
+## Create a MongoDB service
 Follow the [Installation](https://github.com/cloudstax/openmanage/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Assume the cluster name is "t1". Could create a MongoDB cluster by:
 ```
 openmanage-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -admin=dbadmin -passwd=changeme
@@ -26,8 +25,7 @@ Once the service is initialized, you could start using it. Note: MongoDB service
 
 In case the service creation fails, please simply retry it.
 
-**2. Find out the current master**
-
+## Find out the current master
 Connect to any replica and run "db.isMaster()": `mongo --host mymongo-0.t1-openmanage.com --eval "db.isMaster()"`
 
 The output is like below. The "primary" is "mymongo-0.t1-openmanage.com".
@@ -66,7 +64,7 @@ MongoDB server version: 3.4.4
 }
 ```
 
-**3. Create the db and its user**
+## Create the user and user db
 1. Connect to the Primary from the application node: `mongo --host mymongo-0.t1-openmanage -u dbadmin -p changeme --authenticationDatabase admin`
 2. Create a DB: `use memberdb`
 3. Create a user for the memberdb:
@@ -82,7 +80,7 @@ db.createUser(
 )
 ```
 
-**4. Connect to the memberdb as u1**
+## Connect to the user db
 1. Connect to the primary from the application node: `mongo --host mymongo-0.t1-openmanage -u u1 -p u1 --authenticationDatabase memberdb`
 2. Switch to memberdb: `use memberdb`
 3. Insert a document:
@@ -99,3 +97,26 @@ db.members.insertOne(
 4. Read the document: `db.members.find()`
 
 # PostgreSQL Tutorials
+This is a simple tutorial about how to create a PostgreSQL service and how to use it. The [PostgreSQL README](https://github.com/cloudstax/openmanage/tree/master/catalog/postgres) describes the details about the OpenManage PostgreSQL internal.
+
+## Create a PostgreSQL service
+Follow the [Installation](https://github.com/cloudstax/openmanage/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Assume the cluster name is "t1". Could create a PostgreSQL cluster by:
+```
+openmanage-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword
+```
+
+This creates a 3 replicas PostgreSQL on 3 availability zones. Each replica has 100GB volume. The PostgreSQL admin is "postgres", password is "changeme". The PostgreSQL replication user is "repluser", password is "replpassword". The The DNS names of the replicas would be: mypg-0.t1-openmanage.com, mypg-1.t1-openmanage.com, mypg-2.t1-openmanage.com. By default the first replica, mypg-0 will be the primary.
+
+PostgreSQL service creation is pretty fast. Wait till all containers are running may take some time.
+
+## Create the user and user db
+1. Connect to the Primary from the application node: `psql -h mypg-0.t1-openmanage.com -U postgres`.
+2. Create a user: `CREATE USER tester WITH PASSWORD 'password';`
+3. Create a db: `CREATE DATABASE testdb;`
+4. Grant DB permission to user: `GRANT ALL PRIVILEGES ON DATABASE testdb to tester;`
+
+## Connect to the user db
+1. Connect to the primary from the application node: `psql -h mypg-0.t1-openmanage.com -d testdb -U tester`.
+2. Create table: `CREATE TABLE guestbook (visitor_email text, vistor_id serial, date timestamp, message text);`
+3. Insert record: `INSERT INTO guestbook (visitor_email, date, message) VALUES ( 'jim@gmail.com', current_date, 'This is a test.');`
+4. View the record: `SELECCT * FROM guestbook;`
