@@ -53,6 +53,8 @@ The application could be run on a separate cluster or the OpenManage cluster. Th
 
 The AppAccessSecurityGroup and VPCID could be found in the CloudFormation Stack output. 
 
+![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+outputs.png)
+
 ## Delete the OpenManage Cluster
 You could simply delete the CloudFormation stack, which will delete all resources created by the stack. **If any stateful service is created, you would have to use openmanage-service-cli to delete the service first. Or else the stack deletion will fail.**
 
