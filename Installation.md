@@ -49,11 +49,9 @@ Follow the steps to create a cluster:
 ![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+AckIAM.png)
 
 ## Install the Application Cluster
-The application could be run on a separate cluster or the OpenManage cluster. The nodes in the OpenManage Cluster could access the stateful services. The CloudFormation template also creates the EcsAccessSecurityGroup to protect the outside access to the stateful services running on the OpenManage cluster. You could create the application nodes on the EcsAccessSecurityGroup and the same VPC with the OpenManage cluster.
+The application could be run on a separate cluster or the OpenManage cluster. The nodes in the OpenManage Cluster could access the stateful services. The CloudFormation template also creates the AppAccessSecurityGroup to protect the outside access to the stateful services running on the OpenManage cluster. You could create the application nodes on the AppAccessSecurityGroup and the same VPC with the OpenManage cluster.
 
-The EcsAccessSecurityGroup and VPCID could be found in the CloudFormation Stack output. 
-
-![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+outputs.png)
+The AppAccessSecurityGroup and VPCID could be found in the CloudFormation Stack output. 
 
 ## Delete the OpenManage Cluster
 You could simply delete the CloudFormation stack, which will delete all resources created by the stack. **If any stateful service is created, you would have to use openmanage-service-cli to delete the service first. Or else the stack deletion will fail.**
