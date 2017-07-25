@@ -19,6 +19,7 @@ The OpenManage platform is built on top of Clouds and Container Orchestration fr
 
 The following picture illustrates the OpenManage platform's architecture. 
 
+![Architecture](https://s3.amazonaws.com/cloudstax/openmanage/docs/architecture.png)
 
 # Components
 The OpenManage platform has 5 major components. The Catalog service and Volume driver are 2 key components that work with the orchestration framework and coordinates other components. Please refer to [Work Flows](https://github.com/cloudstax/openmanage/wiki/Work-Flows) for how the components work together.
