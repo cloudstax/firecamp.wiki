@@ -130,3 +130,63 @@ PostgreSQL service creation is pretty fast. Wait till all containers are running
 2. Create table: `CREATE TABLE guestbook (visitor_email text, vistor_id serial, date timestamp, message text);`
 3. Insert record: `INSERT INTO guestbook (visitor_email, date, message) VALUES ( 'jim@gmail.com', current_date, 'This is a test.');`
 4. View the record: `SELECCT * FROM guestbook;`
+
+
+# Cassandra Tutorials
+This is a simple tutorial about how to create a Cassandra service and how to use it. The [Cassandra README](https://github.com/cloudstax/openmanage/tree/master/catalog/cassandra) describes the details about the OpenManage Cassandra internal.
+
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the Cassandra service name is "mycas".
+
+## Create a Cassandra service
+Follow the [Installation](https://github.com/cloudstax/openmanage/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Could create a Cassandra cluster by:
+```
+openmanage-service-cli -op=create-service -service-type=cassandra -region=us-east-1 -cluster=t1 -service-name=mycas -replicas=3 -volume-size=100 
+```
+
+This creates a 3 replicas Cassandra on 3 availability zones. Each replica has 100GB volume. The The DNS names of the replicas would be: mycas-0.t1-openmanage.com, mycas-1.t1-openmanage.com, mycas-2.t1-openmanage.com.
+
+Below are the details of what Cassandra service creation steps:
+1. Create the Volumes and persist the metadata to the OpenManage DB. This is usually very fast. But if AWS is slow at creating the Volume, this step will be slow as well.
+2. Create the service on the container orchestration framework, such as AWS ECS, and wait for all service containers running. The speed depends on how fast the container orchestration framework could start all containers.
+3. Wait some time (10 seconds) for Cassandra to stabilize.
+4. Start the Cassandra initialization task. The speed also depends on how fast the container orchestration framework schedules the task.
+5. The initialization task does:
+   * Increase the replication factor for the system_auth keyspace to 3.
+   * Notify the manage server to do the post initialization work.
+6. The manage server will set the Cassandra service initialized.
+
+In case the service creation fails, please simply retry it. Once the service is initialized, you could create a new super user.
+
+## Create the new super user
+Cassandra has a default super user, name "cassandra" and password "cassandra". After the Cassandra service is initialized, please login to create a new superuser and disable the default "cassandra" superuser. The steps are:
+
+1. Login to the cluster: cqlsh mycas-0.t1-openmanage.com -u cassandra -p cassandra
+2. Create a new superuser: CREATE ROLE newsuperuser WITH SUPERUSER = true AND LOGIN = true AND PASSWORD = 'super';
+3. Log out.
+4. Login to the cluster with the new superuser: cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super
+5. Disable the default superuser: ALTER ROLE cassandra WITH SUPERUSER = false AND LOGIN = false;
+6. Finally, set up the roles and credentials for your application users with CREATE ROLE statements.
+
+## Create user and keyspace
+1. Login with the new superuser: cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super
+2. Create a keyspace and table
+```
+CREATE KEYSPACE test WITH REPLICATION = { 'class' : 'NetworkTopologyStrategy', 'us-east-1' : 3 };
+use test;
+CREATE TABLE users (userid text PRIMARY KEY, first_name text, last_name text);
+```
+3. Create role for the keyspace and table
+```
+CREATE ROLE supervisor;
+GRANT MODIFY ON test.users TO supervisor;
+GRANT SELECT ON test.users TO supervisor;
+CREATE ROLE pam WITH PASSWORD = 'password' AND LOGIN = true;
+GRANT supervisor TO pam;
+LIST ALL PERMISSIONS OF pam;
+```
+4. Login as the new "pam" role: `cqlsh c2-2.t1-openmanage.com -u pam -p password`
+5. Insert new records:
+```
+insert into users (userid, first_name, last_name) values('user1', 'a1', 'b1');
+select * from users;
+```
