@@ -164,15 +164,15 @@ In case the service creation fails, please simply retry it. Once the service is 
 ## Create the New Super User
 Cassandra has a default super user, name "cassandra" and password "cassandra". After the Cassandra service is initialized, please login to create a new superuser and disable the default "cassandra" superuser. The steps are:
 
-1. Login to the cluster: cqlsh mycas-0.t1-openmanage.com -u cassandra -p cassandra
-2. Create a new superuser: CREATE ROLE newsuperuser WITH SUPERUSER = true AND LOGIN = true AND PASSWORD = 'super';
+1. Login to the cluster: `cqlsh mycas-0.t1-openmanage.com -u cassandra -p cassandra`
+2. Create a new superuser: `CREATE ROLE newsuperuser WITH SUPERUSER = true AND LOGIN = true AND PASSWORD = 'super';`
 3. Log out.
-4. Login to the cluster with the new superuser: cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super
-5. Disable the default superuser: ALTER ROLE cassandra WITH SUPERUSER = false AND LOGIN = false;
+4. Login to the cluster with the new superuser: `cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super`
+5. Disable the default superuser: `ALTER ROLE cassandra WITH SUPERUSER = false AND LOGIN = false;`
 6. Finally, set up the roles and credentials for your application users with CREATE ROLE statements.
 
 ## Create Keyspace and User
-1. Login with the new superuser: cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super
+1. Login with the new superuser: `cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super`
 2. Create a keyspace and table
 ```
 CREATE KEYSPACE test WITH REPLICATION = { 'class' : 'NetworkTopologyStrategy', 'us-east-1' : 3 };
