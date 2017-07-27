@@ -7,6 +7,10 @@
   * [Create a PostgreSQL service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-postgresql-service)
   * [Create the user and user db](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-the-user-and-user-db-1)
   * [Connect to the user db](https://github.com/cloudstax/openmanage/wiki/Tutorials#connect-to-the-user-db-1)
+* [Cassandra Tutorials](https://github.com/cloudstax/openmanage/wiki/Tutorials#cassandra-tutorials)
+  * [Create a Cassandra Service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-cassandra-service)
+  * [Create the New Super User](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-the-new-super-user)
+  * [Create Keyspace and User](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-keyspace-and-user)
 
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/openmanage/tree/master/catalog/mongodb) describes the details about the OpenManage MongoDB internal.
@@ -157,7 +161,7 @@ Below are the details of what Cassandra service creation steps:
 
 In case the service creation fails, please simply retry it. Once the service is initialized, you could create a new super user.
 
-## Create the new super user
+## Create the New Super User
 Cassandra has a default super user, name "cassandra" and password "cassandra". After the Cassandra service is initialized, please login to create a new superuser and disable the default "cassandra" superuser. The steps are:
 
 1. Login to the cluster: cqlsh mycas-0.t1-openmanage.com -u cassandra -p cassandra
@@ -167,7 +171,7 @@ Cassandra has a default super user, name "cassandra" and password "cassandra". A
 5. Disable the default superuser: ALTER ROLE cassandra WITH SUPERUSER = false AND LOGIN = false;
 6. Finally, set up the roles and credentials for your application users with CREATE ROLE statements.
 
-## Create user and keyspace
+## Create Keyspace and User
 1. Login with the new superuser: cqlsh mycas-0.t1-openmanage.com -u newsuperuser -p super
 2. Create a keyspace and table
 ```
