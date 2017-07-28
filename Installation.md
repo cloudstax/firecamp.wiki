@@ -56,9 +56,15 @@ The AppAccessSecurityGroup and VPCID could be found in the CloudFormation Stack 
 ![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+output.png)
 
 ## Delete the OpenManage Cluster
-You could simply delete the CloudFormation stack, which will delete all resources created by the stack. **If any stateful service is created, you would have to use openmanage-service-cli to delete the service first. Or else the stack deletion will fail.**
+1. Use openmanage-service-cli to delete all stateful services created on the cluster. **If any stateful service is not deleted, the cloudformation stack deletion will fail.**
 
-The OpenManage cluster creates the HostedZone in AWS Route53. When the created stack is deleted, all related resources, except the Route53 HostedZone, will be deleted. All DNS records need to be deleted before deleting the HostedZone. Deleting a DNS record requires to specify the current mapping from the DNS record name to the node's IP address. Unfortunately the CloudFormation stack is not able to know this mapping. So it could not delete the DNS record. **Please manually delete the DNS records and the HostedZone after deleting the stack.**
+2. Use openmanage-service-cli to delete the openmanage manage server dns record and the HostedZone in AWS Route53. `openmanage-service-cli -op=clean-dns -region=us-east-1 -cluster=t1 -vpcid=vpcid`
+
+If the HostedZone is not deleted, the HostedZone will be left as garbage in AWS. The cloudformation stack deletion will still succeed.
+
+The OpenManage cluster creates the HostedZone in AWS Route53. When the created stack is deleted, all related resources, except the Route53 HostedZone, will be deleted. All DNS records need to be deleted before deleting the HostedZone. Deleting a DNS record requires to specify the current mapping from the DNS record name to the node's IP address. Unfortunately the CloudFormation stack is not able to know this mapping. So it could not delete the DNS record.
+
+3. Delete the CloudFormation stack, which will delete all resources created by the stack. 
 
 # The OpenManage Service CLI
 A Bastion AutoScaleGroup is created and is the only one that could SSH to the ECS cluster nodes, and access the OpenManage manage server. The nodes in the OpenManage Cluster could also access the manage server.
