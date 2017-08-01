@@ -14,9 +14,9 @@ AWS AutoScaleGroup supports multiple availability zone in a single group. Auto S
 
 Follow the steps to create a cluster:
 1. Go to [AWS CloudFormation](https://console.aws.amazon.com/cloudformation/), click "Create New Stack".
-2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/openmanage/releases/alpha/cf-templates/openmanage-master.template", click "Next".
+2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/openmanage/releases/v06/cf-templates/openmanage-master.template", click "Next".
 
-![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+SelectTemplate.png)
+![](https://s3.amazonaws.com/cloudstax/openmanage/docs/install/cfstack+SelectTemplate+v06.png)
 
 3. "Specify Details": specify below fields, then click "Next".
 * Specify the "Stack name", such as "t1".
@@ -71,7 +71,7 @@ A Bastion AutoScaleGroup is created and is the only one that could SSH to the EC
 
 After the stack is created, could ssh to the Bastion node, get the OpenManage service cli.
 
-  `wget https://s3.amazonaws.com/cloudstax/openmanage/releases/alpha/packages/openmanage-service-cli` 
+  `wget https://s3.amazonaws.com/cloudstax/openmanage/releases/v06/packages/openmanage-service-cli` 
 
 ## Create the Stateful Service
 The MongoDB or PostgreSQL cluster could be simply created using the openmanage-service-cli. In case the service creation command fails, could simply retry it. **It is recommended that you should change the root user's password after the service is created.**
