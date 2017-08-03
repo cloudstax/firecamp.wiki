@@ -11,6 +11,10 @@
   * [Create a Cassandra Service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-cassandra-service)
   * [Create the New Super User](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-the-new-super-user)
   * [Create Keyspace and User](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-keyspace-and-user)
+* [Kafka Tutorials](https://github.com/cloudstax/openmanage/wiki/Tutorials#kafka-tutorials)
+  * [Create a ZooKeeper Service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-zookeeper-service)
+  * [Create a Kafka Service](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-a-kafka-service)
+  * [Create Topic, Produce and Consume Messages](https://github.com/cloudstax/openmanage/wiki/Tutorials#create-topic-produce-and-consume-messages)
 
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/openmanage/tree/master/catalog/mongodb) describes the details about the OpenManage MongoDB internal.
