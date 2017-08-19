@@ -195,6 +195,7 @@ LIST ALL PERMISSIONS OF pam;
 4. Login as the new "pam" role: `cqlsh c2-2.t1-openmanage.com -u pam -p password`
 5. Insert new records:
 ```
+use test;
 insert into users (userid, first_name, last_name) values('user1', 'a1', 'b1');
 select * from users;
 ```
