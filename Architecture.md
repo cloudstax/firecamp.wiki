@@ -2,7 +2,7 @@
 * [Architecture](https://github.com/cloudstax/firecamp/wiki/Architecture#architecture)
 * [Components](https://github.com/cloudstax/firecamp/wiki/Architecture#components)
   * [Key-Value Database](https://github.com/cloudstax/firecamp/wiki/Architecture#the-key-value-database)
-  * [Service Registry](https://github.com/cloudstax/firecamp/wiki/Architecture#the-service-registry)
+  * [Registry Service](https://github.com/cloudstax/firecamp/wiki/Architecture#the-registry-service)
   * [Container Plugin](https://github.com/cloudstax/firecamp/wiki/Architecture#the-container-plugin)
   * [Catalog Service](https://github.com/cloudstax/firecamp/wiki/Architecture#the-catalog-service)
   * [Common Services](https://github.com/cloudstax/firecamp/wiki/Architecture#the-common-services)
@@ -28,7 +28,7 @@ The FireCamp platform is built on top of Clouds and Container Orchestration fram
 
 The following picture illustrates FireCamp's architecture.
 
-![Architecture](https://s3.amazonaws.com/cloudstax/firecamp/docs/architecture.png)
+![Architecture](https://s3.amazonaws.com/cloudstax/firecamp/docs/firecamp+arch.png)
 
 # Components
 FireCamp has 5 major components. The Catalog service and Container Plugin are 2 key components that work with the orchestration framework and coordinates other components. Please refer to [Work Flows](https://github.com/cloudstax/firecamp/wiki/Work-Flows) for how the components work together.
@@ -38,8 +38,8 @@ The database is the central place to store all stateful services related metadat
 
 There are 2 requirements for the database: 1) conditional creation/update (create-if-not-exist and update-if-match). 2) strong consistency on get/list. The customer is free to use the databases they are familiar with, as long as the database supports these 2 requirements. FireCamp has built-in support for AWS DynamoDB and a simple controldb. More databases will be supported in the future.
 
-## The Service Registry
-Currently the major component of the Service Registry is the DNS server. Every service member will have a unique DNS name. No matter where the container moves, FireCamp will keep the DNS server updated. So the members could always talk with each other, and clients could reach the members through the DNS names.
+## The Registry Service
+Currently the major component of the Registry Service is the DNS server. Every service member will have a unique DNS name. No matter where the container moves, FireCamp will keep the DNS server updated. So the members could always talk with each other, and clients could reach the members through the DNS names.
 
 If the service requires static IP, every member will also get a static IP. The member's DNS name will always point to this static IP. When the member moves to one node, the FireCamp plugin will move the static IP to the node. The clients could either talk to the member through the member's DNS name or static IP directly.
 
