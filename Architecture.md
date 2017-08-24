@@ -28,7 +28,7 @@ The FireCamp platform is built on top of Clouds and Container Orchestration fram
 
 The following picture illustrates FireCamp's architecture.
 
-![Architecture](https://s3.amazonaws.com/cloudstax/firecamp/docs/firecamp+arch.png)
+![Architecture]()
 
 # Components
 FireCamp has 5 major components. The Catalog service and Container Plugin are 2 key components that work with the orchestration framework and coordinates other components. Please refer to [Work Flows](https://github.com/cloudstax/firecamp/wiki/Work-Flows) for how the components work together.
