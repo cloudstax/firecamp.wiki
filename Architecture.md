@@ -1,4 +1,5 @@
 * [The Stateful Service Requirements](https://github.com/cloudstax/firecamp/wiki/Architecture#the-stateful-service-requirements)
+  * [Service Member Static IP](https://github.com/cloudstax/firecamp/wiki/Architecture#service-member-static-ip)
 * [Architecture](https://github.com/cloudstax/firecamp/wiki/Architecture#architecture)
 * [Components](https://github.com/cloudstax/firecamp/wiki/Architecture#components)
   * [Key-Value Database](https://github.com/cloudstax/firecamp/wiki/Architecture#the-key-value-database)
@@ -8,13 +9,18 @@
   * [Common Services](https://github.com/cloudstax/firecamp/wiki/Architecture#the-common-services)
 
 # The Stateful Service Requirements
-The stateful services have 2 basic requirements: membership and data.
+**The stateful services have 2 basic requirements: membership and data.**
 
 When one member moves from one node to another, the member needs to keep the original data by accessing the previous data volume or recovering data from other members. Recovering data from other member could take long time when data is large, and also impact other member's performance. FireCamp binds the data volume with the member. When the member moves to another node, FireCamp will automatically move the data volume. There is no data copy involved during the member failover.
 
 Also when the member moves, the member should be able to join back the cluster as the original member. There are different ways to maintain the membership. One common option is DNS that every member keeps a well-known DNS name. When the member moves, the DNS record is updated to the new IP address. For the services that work well with the member DNS name, FireCamp follows the DNS way. Every member is assigned a unique DNS name. FireCamp binds the DNS name with the service member. When the member moves to another node, FireCamp will automatically update the DNS address.
 
-While, some service, such as Redis, does not support the DNS name, instead, Redis requires the static IP for each member. Basically this requires the ability to bind the static IP with one member. One option is to use the virtual network that the container orchestration framework provides, or the third-party network plugin for the framework. But to access the services outside the container cluster, such as accessing the MongoDB from the Lambda function, would have to access the services through the nodes' public IPs, Load Balancer, or using the Proxy Verb. [Kubernetes access cluster services](https://kubernetes.io/docs/tasks/administer-cluster/access-cluster-services/) and [Kubernetes Publishing services](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services---service-types) discuss about it. Using the Proxy Verb has some limitations. For example, Kubernetes Proxy Verb only works for HTTP/HTTPS. Accessing through the public IPs directly is not easy. Every node has its own public IP. When the member moves from one node to another, the public IP to access the member will also change. This requires the customers to detect the public IP change of the member. Load Balancer could help to detect the public IP change automatically. The Cloud Load Balancer introduces the additional cost and the additional network hop.
+While, some service, such as Redis, does not support the DNS name, instead, Redis requires the static IP for each member. 
+
+## Service Member Static IP 
+Basically this requires the ability to bind the static IP with one member.
+
+One option is to use the virtual network that the container orchestration framework provides, or the third-party network plugin for the framework. But to access the services outside the container cluster, such as accessing the MongoDB from the Lambda function, would have to access the services through the nodes' public IPs, Load Balancer, or using the Proxy Verb. [Kubernetes access cluster services](https://kubernetes.io/docs/tasks/administer-cluster/access-cluster-services/) and [Kubernetes Publishing services](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services---service-types) discuss about it. Using the Proxy Verb has some limitations. For example, Kubernetes Proxy Verb only works for HTTP/HTTPS. Accessing through the public IPs directly is not easy. Every node has its own public IP. When the member moves from one node to another, the public IP to access the member will also change. This requires the customers to detect the public IP change of the member. Load Balancer could help to detect the public IP change automatically. The Cloud Load Balancer introduces the additional cost and the additional network hop.
 
 FireCamp follows a simpler way that leverages the multiple IPs ability of one instance. FireCamp assigns one private IP for every Redis memeber. When the member moves to a new node, FireCamp unassigns the secondary ip from the old node and assigns it to the new node. So all members could talk with each other via these assigned static IPs. This also provides the flexibility to access the service from anywhere, as long as the application (independent process or function) is running in the same VPC.
 
