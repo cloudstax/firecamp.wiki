@@ -83,7 +83,7 @@ MongoDB server version: 3.4.4
 ```
 
 ## Create the user and user db
-1. Connect to the Primary from the application node: `mongo --host mymongo-0.t1-firecamp -u dbadmin -p changeme --authenticationDatabase admin`
+1. Connect to the Primary from the application node: `mongo --host mymongo-0.t1-firecamp.com -u dbadmin -p changeme --authenticationDatabase admin`
 2. Create a DB: `use memberdb`
 3. Create a user for the memberdb:
 ```
@@ -99,7 +99,7 @@ db.createUser(
 ```
 
 ## Connect to the user db
-1. Connect to the primary from the application node: `mongo --host mymongo-0.t1-firecamp -u u1 -p u1 --authenticationDatabase memberdb`
+1. Connect to the primary from the application node: `mongo --host mymongo-0.t1-firecamp.com -u u1 -p u1 --authenticationDatabase memberdb`
 2. Switch to memberdb: `use memberdb`
 3. Insert a document:
 ```
@@ -128,16 +128,16 @@ This creates a 3 replicas PostgreSQL on 3 availability zones. Each replica has 1
 PostgreSQL service creation is pretty fast. Wait till all containers are running may take some time.
 
 ## Create the user and user db
-1. Connect to the Primary from the application node: `psql -h mypg-0.t1-firecamp.com -U postgres`.
+1. Connect to the Primary from the application node: `psql -h mypg-0.t1-firecamp.com -U postgres`
 2. Create a user: `CREATE USER tester WITH PASSWORD 'password';`
 3. Create a db: `CREATE DATABASE testdb;`
 4. Grant DB permission to user: `GRANT ALL PRIVILEGES ON DATABASE testdb to tester;`
 
 ## Connect to the user db
-1. Connect to the primary from the application node: `psql -h mypg-0.t1-firecamp.com -d testdb -U tester`.
+1. Connect to the primary from the application node: `psql -h mypg-0.t1-firecamp.com -d testdb -U tester`
 2. Create table: `CREATE TABLE guestbook (visitor_email text, vistor_id serial, date timestamp, message text);`
 3. Insert record: `INSERT INTO guestbook (visitor_email, date, message) VALUES ( 'jim@gmail.com', current_date, 'This is a test.');`
-4. View the record: `SELECCT * FROM guestbook;`
+4. View the record: `SELECT * FROM guestbook;`
 
 
 # Cassandra Tutorials
