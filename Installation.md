@@ -7,16 +7,51 @@
   * [Delete the Stateful Service](https://github.com/cloudstax/firecamp/wiki/Installation#delete-the-stateful-service)
 
 # Installation on AWS
-## Install the FireCamp Cluster
-The FireCamp cluster could be easily installed using AWS CloudFormation. The CloudFormation template will create an ECS cluster with 3 AutoScaleGroups on 3 AvailabilityZones. So the stateful services such as MongoDB could have 3 replicas on 3 AvailabilityZones, to tolerate the single availability zone failure.
+## Install the FireCamp Cluster for AWS ECS or Docker Swarm
+The FireCamp cluster could be easily installed using AWS CloudFormation. The CloudFormation template will create an ECS or Docker Swarm cluster across 3 AvailabilityZones. So the stateful services such as MongoDB could have 3 replicas on 3 AvailabilityZones, to tolerate the single availability zone failure.
 
-AWS AutoScaleGroup supports multiple availability zone in a single group. Auto Scaling attempts to distribute instances evenly between the Availability Zones by attempting to launch new instances in the Availability Zone with the fewest instances. If the attempt fails, however, Auto Scaling attempts to launch the instances in another Availability Zone until it succeeds. The template creates 3 AutoScaleGroups to ensure the instance only runs on the target zone, and avoid the unnecessary instance when one zone fails.
+Use AWS CLI to create a cluster:
+1. Create the parameters json file, such as stack-master.json. This json config file is for AWS region us-east-1. To create a Docker Swarm cluster, simply change the "ContainerPlatform" from "ecs" to "swarm".
+Currently the template only supports 3 AZs. Please make sure 3 availability zones are included.
+```
+[
+  {
+    "ParameterKey": "ClusterName",
+    "ParameterValue": "t1"
+  },
+  {
+    "ParameterKey": "AvailabilityZones",
+    "ParameterValue": "us-east-1a,us-east-1b,us-east-1c"
+  },
+  {
+    "ParameterKey": "ContainerPlatform",
+    "ParameterValue": "ecs"
+  },
+  {
+    "ParameterKey": "KeyPairName",
+    "ParameterValue": "junius-east-1"
+  },
+  {
+    "ParameterKey": "RemoteAccessCIDR",
+    "ParameterValue": "0.0.0.0/0"
+  }
+]
+```
 
-Follow the steps to create a cluster:
+2. Run AWS CLI to create the cluster.
+```
+#!/bin/sh
+
+version=0.7.1
+
+aws cloudformation create-stack --stack-name t1 --disable-rollback --capabilities CAPABILITY_IAM --template-url https://s3.amazonaws.com/cloudstax/firecamp/releases/$version/cf-templates/firecamp-master.template --parameters file://stack-master.json
+```
+
+You could also use CloudFormation UI to create a cluster:
 1. Go to [AWS CloudFormation](https://console.aws.amazon.com/cloudformation/), click "Create New Stack".
-2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/firecamp/releases/v07/cf-templates/firecamp-master.template", click "Next".
+2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/firecamp/releases/0.7.1/cf-templates/firecamp-master.template", click "Next".
 
-![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+SelectTemplate+v07.png)
+![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+select+template.png)
 
 3. "Specify Details": specify below fields, then click "Next".
 * Specify the "Stack name", such as "t1".
@@ -27,15 +62,19 @@ Follow the steps to create a cluster:
 
 ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+AvailabilityZones.png)
 
-* Specify the "ECSClusterName", such as "t1".
+* Specify the "ClusterName", such as "t1".
 
-![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+stack+ECSClusterName.png)
+![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+clustername.png)
+
+* Select the "ContainerPlatform", "ecs" or "swarm".
+
+![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+platform.png)
 
 * Select the "KeyPairName" for SSH to the Bastion and ECS cluster nodes.
 
   ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+stack+KeyPairName.png)
 
-* Select the ECS cluster node Instance Type. For the simple function tests, you may select t2.micro type.
+* Select the cluster node Instance Type. For the simple function tests, you may select t2.micro type.
 
   ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+NodeInstanceType.png)
 
@@ -53,7 +92,7 @@ The application could be run on a separate cluster or the FireCamp cluster. The 
 
 The AppAccessSecurityGroup and VPCID could be found in the CloudFormation Stack output.
 
-![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+outputs.png)
+![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+outputs.png)
 
 ## Delete the FireCamp Cluster
 1. Use firecamp-service-cli to delete all stateful services created on the cluster. **If any stateful service is not deleted, the cloudformation stack deletion will fail.**
@@ -66,12 +105,13 @@ The FireCamp cluster creates the HostedZone in AWS Route53. When the created sta
 
 3. Delete the CloudFormation stack, which will delete all resources created by the stack.
 
+
 # The FireCamp Service CLI
 A Bastion AutoScaleGroup is created and is the only one that could SSH to the ECS cluster nodes, and access the FireCamp manage server. The nodes in the FireCamp Cluster could also access the manage server.
 
 After the stack is created, could ssh to the Bastion node, get the FireCamp service cli.
 
-  `wget https://s3.amazonaws.com/cloudstax/firecamp/releases/v07/packages/firecamp-service-cli`
+  `wget https://s3.amazonaws.com/cloudstax/firecamp/releases/0.7.1/packages/firecamp-service-cli.tgz`
 
 ## Create the Stateful Service
 The MongoDB or PostgreSQL cluster could be simply created using the firecamp-service-cli. In case the service creation command fails, could simply retry it. **It is recommended that you should change the root user's password after the service is created.**
