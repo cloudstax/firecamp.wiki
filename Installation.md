@@ -7,7 +7,7 @@
   * [Delete the Stateful Service](https://github.com/cloudstax/firecamp/wiki/Installation#delete-the-stateful-service)
 
 # Installation on AWS
-## Install the FireCamp Cluster for AWS ECS or Docker Swarm
+## Install the FireCamp Cluster
 The FireCamp cluster could be easily installed using AWS CloudFormation. The CloudFormation template will create an ECS or Docker Swarm cluster across 3 AvailabilityZones. So the stateful services such as MongoDB could have 3 replicas on 3 AvailabilityZones, to tolerate the single availability zone failure.
 
 Use AWS CLI to create a cluster:
@@ -70,7 +70,7 @@ You could also use CloudFormation UI to create a cluster:
 
 ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+platform.png)
 
-* Select the "KeyPairName" for SSH to the Bastion and ECS cluster nodes.
+* Select the "KeyPairName" for SSH to the Bastion and cluster nodes.
 
   ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+stack+KeyPairName.png)
 
@@ -107,7 +107,7 @@ The FireCamp cluster creates the HostedZone in AWS Route53. When the created sta
 
 
 # The FireCamp Service CLI
-A Bastion AutoScaleGroup is created and is the only one that could SSH to the ECS cluster nodes, and access the FireCamp manage server. The nodes in the FireCamp Cluster could also access the manage server.
+A Bastion AutoScaleGroup is created and is the only one that could SSH to the cluster nodes, and access the FireCamp manage server. The nodes in the FireCamp Cluster could also access the manage server.
 
 After the stack is created, could ssh to the Bastion node, get the FireCamp service cli.
 
@@ -116,7 +116,7 @@ After the stack is created, could ssh to the Bastion node, get the FireCamp serv
 ## Create the Stateful Service
 The MongoDB or PostgreSQL cluster could be simply created using the firecamp-service-cli. In case the service creation command fails, could simply retry it. **It is recommended that you should change the root user's password after the service is created.**
 
-For example, the ECS cluster "t1" is created at region us-east-1. To create a 3 replias MongoDB cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is dbadmin/changeme. Run:
+For example, the cluster "t1" is created at region us-east-1. To create a 3 replias MongoDB cluster on 3 availability zones, with 100GB volume for every replica. The default DB user/password is dbadmin/changeme. Run:
 ```
 firecamp-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -admin=dbadmin -passwd=changeme
 ```
