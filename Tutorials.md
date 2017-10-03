@@ -11,8 +11,11 @@
   * [Create a Cassandra Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-cassandra-service)
   * [Create the New Super User](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-the-new-super-user)
   * [Create Keyspace and User](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-keyspace-and-user)
-* [Kafka Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#kafka-tutorials)
+* [ZooKeeper Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#zookeeper-tutorials)
   * [Create a ZooKeeper Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-zookeeper-service)
+  * [Create znode, user and acl](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-znode-user-and-acl)
+* [Kafka Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#kafka-tutorials)
+  * [Create a Kafka ZooKeeper Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-kafka-zookeeper-service)
   * [Create a Kafka Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-kafka-service)
   * [Create Topic, Produce and Consume Messages](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-topic-produce-and-consume-messages)
 * [Redis Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#redis-tutorials)
@@ -130,7 +133,7 @@ Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installatio
 firecamp-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword
 ```
 
-This creates a 3 replicas PostgreSQL on 3 availability zones. Each replica has 100GB volume. The PostgreSQL admin is "postgres", password is "changeme". The PostgreSQL replication user is "repluser", password is "replpassword". The The DNS names of the replicas would be: mypg-0.t1-firecamp.com, mypg-1.t1-firecamp.com, mypg-2.t1-firecamp.com. By default the first replica, mypg-0 will be the primary.
+This creates a 3 replicas PostgreSQL on 3 availability zones. Each replica has 100GB volume. The PostgreSQL admin is "postgres", password is "changeme". The PostgreSQL replication user is "repluser", password is "replpassword". The DNS names of the replicas would be: mypg-0.t1-firecamp.com, mypg-1.t1-firecamp.com, mypg-2.t1-firecamp.com. By default the first replica, mypg-0 will be the primary.
 
 PostgreSQL service creation is pretty fast. Wait till all containers are running may take some time.
 
@@ -158,7 +161,7 @@ Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installatio
 firecamp-service-cli -op=create-service -service-type=cassandra -region=us-east-1 -cluster=t1 -service-name=mycas -replicas=3 -volume-size=100
 ```
 
-This creates a 3 replicas Cassandra on 3 availability zones. Each replica has 100GB volume. The The DNS names of the replicas would be: mycas-0.t1-firecamp.com, mycas-1.t1-firecamp.com, mycas-2.t1-firecamp.com.
+This creates a 3 replicas Cassandra on 3 availability zones. Each replica has 100GB volume. The DNS names of the replicas would be: mycas-0.t1-firecamp.com, mycas-1.t1-firecamp.com, mycas-2.t1-firecamp.com.
 
 Below are the details of what Cassandra service creation steps:
 1. Create the Volumes and persist the metadata to the FireCamp DB. This is usually very fast. But if AWS is slow at creating the Volume, this step will be slow as well.
@@ -207,10 +210,10 @@ insert into users (userid, first_name, last_name) values('user1', 'a1', 'b1');
 select * from users;
 ```
 
-# Kafka Tutorials
-This is a simple tutorial about how to create a Kafka service and how to use it. The [Kafka README](https://github.com/cloudstax/firecamp/tree/master/catalog/kafka) describes the details about the FireCamp Kafka internal.
+# ZooKeeper Tutorials
+This is a simple tutorial about how to create a ZooKeeper service and how to use it. The [ZooKeeper README](https://github.com/cloudstax/firecamp/tree/master/catalog/zookeeper) describes the details about the FireCamp ZooKeeper internal.
 
-This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the Kafka service name is "mykafka".
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the ZooKeeper service name is "myzoo".
 
 ## Create a ZooKeeper service
 Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Could create a ZooKeeper cluster by:
@@ -218,7 +221,29 @@ Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installatio
 firecamp-service-cli -op=create-service -service-type=zookeeper -region=us-east-1 -cluster=t1 -service-name=myzoo -replicas=3 -volume-size=20
 ```
 
-This creates a 3 replicas ZooKeeper on 3 availability zones. Each replica has 20GB volume. The The DNS names of the replicas would be: myzoo-0.t1-firecamp.com, myzoo-1.t1-firecamp.com, myzoo-2.t1-firecamp.com.
+This creates a 3 replicas ZooKeeper on 3 availability zones. Each replica has 20GB volume. The DNS names of the replicas would be: myzoo-0.t1-firecamp.com, myzoo-1.t1-firecamp.com, myzoo-2.t1-firecamp.com.
+
+## Create znode, user and acl
+1. Login with zkCli.sh: `zkCli.sh -server myzoo-0.t1-firecamp.com`
+
+2. Create a znode: `create /zk_test mydata`
+
+3. Add a new user: `addauth digest user1:password1`
+
+4. Set acl for the znode: `setAcl /zk_test auth:user1:password1:crdwa`
+
+# Kafka Tutorials
+This is a simple tutorial about how to create a Kafka service and how to use it. The [Kafka README](https://github.com/cloudstax/firecamp/tree/master/catalog/kafka) describes the details about the FireCamp Kafka internal.
+
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the Kafka service name is "mykafka".
+
+## Create a Kafka ZooKeeper service
+Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Could create a ZooKeeper cluster by:
+```
+firecamp-service-cli -op=create-service -service-type=zookeeper -region=us-east-1 -cluster=t1 -service-name=myzoo -replicas=3 -volume-size=20
+```
+
+This creates a 3 replicas ZooKeeper on 3 availability zones. Each replica has 20GB volume. The DNS names of the replicas would be: myzoo-0.t1-firecamp.com, myzoo-1.t1-firecamp.com, myzoo-2.t1-firecamp.com.
 
 ## Create a Kafka service
 Create a Kafka cluster by:
@@ -226,7 +251,7 @@ Create a Kafka cluster by:
 firecamp-service-cli -op=create-service -service-type=kafka -region=us-east-1 -cluster=t1  -replicas=3 -volume-size=100 -service-name=mykafka -kafka-zk-service=myzoo
 ```
 
-This creates a 3 replicas Kafka on 3 availability zones. Each replica has 100GB volume. The The DNS names of the replicas would be: mykafka-0.t1-firecamp.com, mykafka-1.t1-firecamp.com, mykafka-2.t1-firecamp.com.
+This creates a 3 replicas Kafka on 3 availability zones. Each replica has 100GB volume. The DNS names of the replicas would be: mykafka-0.t1-firecamp.com, mykafka-1.t1-firecamp.com, mykafka-2.t1-firecamp.com.
 
 ## Create Topic, Produce and Consume Messages
 1. Create a test topic with 1 partition: `kafka-topics.sh --create --zookeeper myzoo-0.t1-firecamp.com --replication-factor 3 --partitions 1 --topic testtopic`
