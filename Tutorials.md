@@ -303,30 +303,30 @@ This creates a 3 replicas CouchDB on 3 availability zones. The database replicas
 ```
 ["_global_changes","_replicator","_users"]
 ```
-3. Create a db: `curl -X PUT admin:changeme@co1-0.tm1-firecamp.com:5984/fruits`
+3. Create a db: `curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits`
 ```
 {"ok":true}
 ```
-4. List all dbs: `curl admin:changeme@co1-0.tm1-firecamp.com:5984/_all_dbs`
+4. List all dbs: `curl admin:changeme@mycouch-0.t1-firecamp.com:5984/_all_dbs`
 ```
 ["_global_changes","_replicator","_users","fruits"]
 ```
-5. Create a doc: `curl -X PUT admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/001 -d '{ "item": "apple", "prices": 1.59 }'`
+5. Create a doc: `curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/001 -d '{ "item": "apple", "prices": 1.59 }'`
 ```
 {"ok":true,"id":"001","rev":"1-c3e92e9cc218153b17972aff94f77475"}
 ```
-6. Create another doc: `curl -X PUT admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/002 -d '{ "item": "orange", "prices": 1.99 }'`
+6. Create another doc: `curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/002 -d '{ "item": "orange", "prices": 1.99 }'`
 ```
 {"ok":true,"id":"002","rev":"1-28e160edec1821bcfb2230dc7ca75a7d"}
 ```
-7. List all docs: `curl admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/_all_docs`
+7. List all docs: `curl admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/_all_docs`
 ```
 {"total_rows":2,"offset":0,"rows":[
 {"id":"001","key":"001","value":{"rev":"1-c3e92e9cc218153b17972aff94f77475"}},
 {"id":"002","key":"002","value":{"rev":"1-28e160edec1821bcfb2230dc7ca75a7d"}}
 ]}
 ```
-8. Get one doc: `curl admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/001`
+8. Get one doc: `curl admin:changeme@mycouch1-0.t1-firecamp.com:5984/fruits/001`
 ```
 {"_id":"001","_rev":"1-c3e92e9cc218153b17972aff94f77475","item":"apple","prices":1.59}
 ```
