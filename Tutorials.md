@@ -241,3 +241,48 @@ kafka-console-consumer.sh --bootstrap-server mykafka-0.t1-firecamp.com:9092 --fr
 this is message1
 this is message2
 ```
+
+# Redis Tutorials
+This is a simple tutorial about how to create a Redis service and how to use it. The [Redis README](https://github.com/cloudstax/firecamp/tree/master/catalog/redis) describes the details about the FireCamp Redis internal.
+
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the Redis service name is "myredis".
+
+## Create a Redis service
+Create a Redis cluster by:
+```
+firecamp-service-cli -op=create-service -service-type=redis -region=us-east-1 -cluster=t1 -redis-shards=3 -redis-replicas-pershard=2 -volume-size=20 -service-name=myredis -max-memory=4096 -redis-auth-pass=changeme
+```
+
+This creates a 3 shards Redis on 3 availability zones. Each shard has 1 master and 1 slave. The master and slave will be assigned to different availability zone, to tolerate one availability zone failure. Every container has 20GB volume. The DNS names of the members would be: 
+* shard 0, master myredis-0.t1-firecamp.com, slave myredis-1.t1-firecamp.com
+* shard 1, master myredis-2.t1-firecamp.com, slave myredis-3.t1-firecamp.com
+* shard 2, master myredis-4.t1-firecamp.com, slave myredis-5.t1-firecamp.com.
+
+## Set Keys
+```
+for i in `seq 1 100`
+do
+  redis-cli -a changeme -h myredis-0.t1-firecamp.com -c set key$i value$i
+done
+```
+
+## Get Keys
+```
+for i in `seq 1 100`
+do
+  redis-cli -a changeme -h myredis-0.t1-firecamp.com -c get key$i
+done
+```
+
+# CouchDB Tutorials
+This is a simple tutorial about how to create a CouchDB service and how to use it. The [CouchDB README](https://github.com/cloudstax/firecamp/tree/master/catalog/couchdb) describes the details about the FireCamp CouchDB internal.
+
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the CouchDB service name is "mycouch".
+
+## Create a CouchDB service
+Create a CouchDB cluster by:
+```
+firecamp-service-cli -op=create-service -service-type=couchdb -region=us-east-1 -cluster=t1 -replicas=3 -volume-size=100 -service-name=mycouch -admin=admin -password=changeme
+```
+
+This creates a 3 replicas CouchDB on 3 availability zones. The database replicas will be distributed to different availability zone, to tolerate one availability zone failure. Every replica has 100GB volume. The DNS names of the members would be: mycouch-0.t1-firecamp.com, mycouch-1.t1-firecamp.com, mycouch-2.t1-firecamp.com.
