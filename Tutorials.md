@@ -20,8 +20,7 @@
   * [Create Topic, Produce and Consume Messages](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-topic-produce-and-consume-messages)
 * [Redis Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#redis-tutorials)
   * [Create a Redis Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-redis-service)
-  * [Set Keys](https://github.com/cloudstax/firecamp/wiki/Tutorials#set-keys)
-  * [Get Keys](https://github.com/cloudstax/firecamp/wiki/Tutorials#get-keys)
+  * [Set and Get Keys](https://github.com/cloudstax/firecamp/wiki/Tutorials#set-and-get-keys)
 * [CouchDB Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#couchdb-tutorials)
   * [Create a CouchDB Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-couchdb-service)
   * [Create Database and Documents](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-database-and-documents)
@@ -290,7 +289,8 @@ This creates a 3 shards Redis on 3 availability zones. Each shard has 1 master a
 * shard 1, master myredis-2.t1-firecamp.com, slave myredis-3.t1-firecamp.com
 * shard 2, master myredis-4.t1-firecamp.com, slave myredis-5.t1-firecamp.com.
 
-## Set Keys
+## Set and Get Keys
+1. Set Keys
 ```
 for i in `seq 1 100`
 do
@@ -298,7 +298,7 @@ do
 done
 ```
 
-## Get Keys
+2. Get Keys
 ```
 for i in `seq 1 100`
 do
