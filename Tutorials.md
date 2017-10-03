@@ -15,6 +15,13 @@
   * [Create a ZooKeeper Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-zookeeper-service)
   * [Create a Kafka Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-kafka-service)
   * [Create Topic, Produce and Consume Messages](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-topic-produce-and-consume-messages)
+* [Redis Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#redis-tutorials)
+  * [Create a Redis Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-redis-service)
+  * [Set Keys](https://github.com/cloudstax/firecamp/wiki/Tutorials#set-keys)
+  * [Get Keys](https://github.com/cloudstax/firecamp/wiki/Tutorials#get-keys)
+* [CouchDB Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#couchdb-tutorials)
+  * [Create a CouchDB Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-couchdb-service)
+  * [Create Database and Documents](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-database-and-documents)
 
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/firecamp/tree/master/catalog/mongodb) describes the details about the FireCamp MongoDB internal.
@@ -286,3 +293,40 @@ firecamp-service-cli -op=create-service -service-type=couchdb -region=us-east-1 
 ```
 
 This creates a 3 replicas CouchDB on 3 availability zones. The database replicas will be distributed to different availability zone, to tolerate one availability zone failure. Every replica has 100GB volume. The DNS names of the members would be: mycouch-0.t1-firecamp.com, mycouch-1.t1-firecamp.com, mycouch-2.t1-firecamp.com.
+
+## Create Database and Documents
+1. Check CouchDB is running: `curl admin:changeme@mycouch-0.t1-firecamp.com:5984/`
+```
+{"couchdb":"Welcome","version":"2.1.0","features":["scheduler"],"vendor":{"name":"The Apache Software Foundation"}}
+```
+2. Check all dbs: `curl admin:changeme@mycouch-0.t1-firecamp.com:5984/_all_dbs`
+```
+["_global_changes","_replicator","_users"]
+```
+3. Create a db: `curl -X PUT admin:changeme@co1-0.tm1-firecamp.com:5984/fruits`
+```
+{"ok":true}
+```
+4. List all dbs: `curl admin:changeme@co1-0.tm1-firecamp.com:5984/_all_dbs`
+```
+["_global_changes","_replicator","_users","fruits"]
+```
+5. Create a doc: `curl -X PUT admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/001 -d '{ "item": "apple", "prices": 1.59 }'`
+```
+{"ok":true,"id":"001","rev":"1-c3e92e9cc218153b17972aff94f77475"}
+```
+6. Create another doc: `curl -X PUT admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/002 -d '{ "item": "orange", "prices": 1.99 }'`
+```
+{"ok":true,"id":"002","rev":"1-28e160edec1821bcfb2230dc7ca75a7d"}
+```
+7. List all docs: `curl admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/_all_docs`
+```
+{"total_rows":2,"offset":0,"rows":[
+{"id":"001","key":"001","value":{"rev":"1-c3e92e9cc218153b17972aff94f77475"}},
+{"id":"002","key":"002","value":{"rev":"1-28e160edec1821bcfb2230dc7ca75a7d"}}
+]}
+```
+8. Get one doc: `curl admin:changeme@co1-0.tm1-firecamp.com:5984/fruits/001`
+```
+{"_id":"001","_rev":"1-c3e92e9cc218153b17972aff94f77475","item":"apple","prices":1.59}
+```
