@@ -12,7 +12,7 @@ The FireCamp cluster could be easily installed using AWS CloudFormation. The Clo
 
 Use AWS CLI to create a cluster:
 1. Create the parameters json file, such as stack-master.json. This json config file is for AWS region us-east-1. To create a Docker Swarm cluster, simply change the "ContainerPlatform" from "ecs" to "swarm".
-Currently the template only supports 3 AZs. Please make sure 3 availability zones are included.
+Currently the template supports 2 and 3 AZs. It is recommended to use 3 AZs for the production environment.
 ```
 [
   {
@@ -29,7 +29,7 @@ Currently the template only supports 3 AZs. Please make sure 3 availability zone
   },
   {
     "ParameterKey": "KeyPairName",
-    "ParameterValue": "junius-east-1"
+    "ParameterValue": "mykeyfile"
   },
   {
     "ParameterKey": "RemoteAccessCIDR",
@@ -42,14 +42,14 @@ Currently the template only supports 3 AZs. Please make sure 3 availability zone
 ```
 #!/bin/sh
 
-version=0.7.1
+version=0.8.0
 
 aws cloudformation create-stack --stack-name t1 --disable-rollback --capabilities CAPABILITY_IAM --template-url https://s3.amazonaws.com/cloudstax/firecamp/releases/$version/cf-templates/firecamp-master.template --parameters file://stack-master.json
 ```
 
 You could also use CloudFormation UI to create a cluster:
 1. Go to [AWS CloudFormation](https://console.aws.amazon.com/cloudformation/), click "Create New Stack".
-2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/firecamp/releases/0.7.1/cf-templates/firecamp-master.template", click "Next".
+2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/firecamp/releases/0.8.0/cf-templates/firecamp-master.template", click "Next".
 
 ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+select+template.png)
 
@@ -111,7 +111,7 @@ A Bastion AutoScaleGroup is created and is the only one that could SSH to the cl
 
 After the stack is created, could ssh to the Bastion node, get the FireCamp service cli.
 
-  `wget https://s3.amazonaws.com/cloudstax/firecamp/releases/0.7.1/packages/firecamp-service-cli.tgz`
+  `wget https://s3.amazonaws.com/cloudstax/firecamp/releases/0.8.0/packages/firecamp-service-cli.tgz`
 
 ## Create the Stateful Service
 The MongoDB or PostgreSQL cluster could be simply created using the firecamp-service-cli. In case the service creation command fails, could simply retry it. **It is recommended that you should change the root user's password after the service is created.**
