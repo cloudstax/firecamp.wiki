@@ -24,6 +24,10 @@
 * [CouchDB Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#couchdb-tutorials)
   * [Create a CouchDB Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-couchdb-service)
   * [Create Database and Documents](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-database-and-documents)
+* [Consul Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#consul-tutorials)
+  * [Create a Consul Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-consul-service)
+  * [Join a Consul Agent Node](https://github.com/cloudstax/firecamp/wiki/Tutorials#join-a-consul-agent-node)
+  * [Try Consul Operations](https://github.com/cloudstax/firecamp/wiki/Tutorials#try-consul-operations)
 
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/firecamp/tree/master/catalog/mongodb) describes the details about the FireCamp MongoDB internal.
@@ -355,3 +359,30 @@ This creates a 3 replicas CouchDB on 3 availability zones. The database replicas
 ```
 {"_id":"001","_rev":"1-c3e92e9cc218153b17972aff94f77475","item":"apple","prices":1.59}
 ```
+
+
+# Consul Tutorials
+This is a simple tutorial about how to create a Consul service and how to use it. The [Consul README](https://github.com/cloudstax/firecamp/tree/master/catalog/consul) describes the details about the FireCamp Consul internal.
+
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the Consul service name is "myconsul".
+
+## Create a Consul service
+Create a Consul cluster by:
+```
+firecamp-service-cli -op=create-service -service-type=consul -region=us-east-1 -cluster=t1 -replicas=3 -volume-size=10 -service-name=myconsul
+```
+Outputs: ``
+
+This creates a 3 replicas Consul on 3 availability zones. The database replicas will be distributed to different availability zone, to tolerate one availability zone failure. Every replica has 10GB volume. The static ips of the consul servers are: "172.31.64.5 172.31.64.6 172.31.64.4"
+
+## Join a Consul Agent Node
+Launch a EC2 instance in the VPC and AppAccessSecurityGroup, which are in the output of the CloudFormation stack that launches the FireCamp cluster. Install docker on the instance, pull consul image, and then run a consul container at the client mode. 
+```
+sudo docker run -d --net=host -e 'CONSUL_LOCAL_CONFIG={"leave_on_terminate": true, "datacenter": "us-east-1"}' consul agent -bind=EC2InstanceAddr -retry-join=172.31.64.4 
+```
+
+## Try Consul operations
+Try the consul operations on the launched EC2 instance.
+1. Check Service Health: `curl http://localhost:8500/v1/health/service/consul?pretty`
+2. DNS Lookup: `dig @localhost -p 8600 consul.service.consul`
+3. KV Store: `curl -X PUT http://localhost:8500/v1/kv/key1 -d '{ "a": "a1", "b": "b1" }'`
