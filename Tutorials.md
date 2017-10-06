@@ -371,7 +371,10 @@ Create a Consul cluster by:
 ```
 firecamp-service-cli -op=create-service -service-type=consul -region=us-east-1 -cluster=t1 -replicas=3 -volume-size=10 -service-name=myconsul
 ```
-Outputs: ``
+Outputs:
+```
+The consul service created, Consul server ips [172.31.64.5 172.31.64.6 172.31.64.4]
+```
 
 This creates a 3 replicas Consul on 3 availability zones. The database replicas will be distributed to different availability zone, to tolerate one availability zone failure. Every replica has 10GB volume. The static ips of the consul servers are: "172.31.64.5 172.31.64.6 172.31.64.4"
 
