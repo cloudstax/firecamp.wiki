@@ -28,6 +28,9 @@
   * [Create a Consul Service](https://github.com/cloudstax/firecamp/wiki/Tutorials#create-a-consul-service)
   * [Join a Consul Agent Node](https://github.com/cloudstax/firecamp/wiki/Tutorials#join-a-consul-agent-node)
   * [Try Consul Operations](https://github.com/cloudstax/firecamp/wiki/Tutorials#try-consul-operations)
+* [ElasticSearch Tutorials](https://github.com/cloudstax/firecamp/wiki/Tutorials#elasticsearch-tutorials)
+  * [Check ElasticSearch Cluster](https://github.com/cloudstax/firecamp/wiki/Tutorials#check-elasticsearch-cluster)
+  * [Index and Search](https://github.com/cloudstax/firecamp/wiki/Tutorials#index-and-search)
 
 # MongoDB Tutorials
 This is a simple tutorial about how to create a MongoDB service and how to use it. The [MongoDB README](https://github.com/cloudstax/firecamp/tree/master/catalog/mongodb) describes the details about the FireCamp MongoDB internal.
@@ -379,7 +382,7 @@ The consul service created, Consul server ips [172.31.64.5 172.31.64.6 172.31.64
 This creates a 3 replicas Consul on 3 availability zones. The database replicas will be distributed to different availability zone, to tolerate one availability zone failure. Every replica has 10GB volume. The static ips of the consul servers are: "172.31.64.5 172.31.64.6 172.31.64.4"
 
 ## Join a Consul Agent Node
-Launch a EC2 instance in the VPC and AppAccessSecurityGroup, which are in the output of the CloudFormation stack that launches the FireCamp cluster. Install docker on the instance, pull consul image, and then run a consul container at the client mode. 
+Launch a EC2 instance in the VPC and AppAccessSecurityGroup, which are in the output of the CloudFormation stack that launches the FireCamp cluster. Install docker on the instance, pull consul image `docker pull consul`, and then run a consul container at the client mode. 
 ```
 sudo docker run -d --net=host -e 'CONSUL_LOCAL_CONFIG={"leave_on_terminate": true, "datacenter": "us-east-1"}' consul agent -bind=EC2InstanceAddr -retry-join=172.31.64.4 
 ```
@@ -389,3 +392,66 @@ Try the consul operations on the launched EC2 instance.
 1. Check Service Health: `curl http://localhost:8500/v1/health/service/consul?pretty`
 2. DNS Lookup: `dig @localhost -p 8600 consul.service.consul`
 3. KV Store: `curl -X PUT http://localhost:8500/v1/kv/key1 -d '{ "a": "a1", "b": "b1" }'`
+
+# ElasticSearch Tutorials
+This is a simple tutorial about how to create an ElasticSearch service and how to use it. The [ElasticSearch README](https://github.com/cloudstax/firecamp/tree/master/catalog/elasticsearch) describes the details about the FireCamp ElasticSearch internal.
+
+This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", and the ElasticSearch service name is "myes".
+
+## Create an ElasticSearch service
+Create a ElasticSearch cluster by:
+```
+firecamp-service-cli -op=create-service -service-type=elasticsearch -region=us-east-1 -cluster=t1 -replicas=3 -volume-size=10 -service-name=myes
+```
+
+This creates a 3 dedicated master nodes and 3 data nodes ElasticSearch cluster on 3 availability zones. The master nodes and data nodes will be evenly distributed to different availability zone. So the ElasticSearch service could tolerate one availability zone failure. Every node has 10GB volume. The master node DNS names are: myes-0.t1-firecamp.com, myes-1.t1-firecamp.com, myes-2.t1-firecamp.com. The data node DNS names are: myes-3.t1-firecamp.com, myes-4.t1-firecamp.com, myes-5.t1-firecamp.com.
+
+## Check ElasticSearch Cluster 
+Launch a EC2 instance in the VPC and AppAccessSecurityGroup, which are in the output of the CloudFormation stack that launches the FireCamp cluster. Use [ElasticSearch Cluster API](https://www.elastic.co/guide/en/elasticsearch/reference/current/cluster.html) to check the cluster. The command could run against any master or data node.
+1. Check cluster health: `curl -XGET 'myes-0.t1-firecamp.com:9200/_cluster/health?pretty'`
+2. Check cluster state: `curl -XGET 'http://myes-3.t1-firecamp.com:9200/_cluster/state'`
+3. Check cluster stats: `curl -XGET 'http://myes-5.t1-firecamp.com:9200/_cluster/stats?human&pretty'`
+
+## Index and Search
+1. Index some tweets: 
+```
+curl -XPUT 'http://myes-3.t1-firecamp.com:9200/twitter/doc/1?pretty' -H 'Content-Type: application/json' -d '
+{
+    "user": "kimchy",
+    "post_date": "2009-11-15T13:12:00",
+    "message": "Trying out Elasticsearch, so far so good?"
+}'
+
+curl -XPUT 'http://myes-3.t1-firecamp.com:9200/twitter/doc/2?pretty' -H 'Content-Type: application/json' -d '
+{
+    "user": "kimchy",
+    "post_date": "2009-11-15T14:12:12",
+    "message": "Another tweet, will it be indexed?"
+}'
+
+curl -XPUT 'http://myes-3.t1-firecamp.com:9200/twitter/doc/3?pretty' -H 'Content-Type: application/json' -d '
+{
+    "user": "elastic",
+    "post_date": "2010-01-15T01:46:38",
+    "message": "Building the site, should be kewl"
+}'
+```
+2. Get the tweets:
+```
+curl -XGET 'http://myes-3.t1-firecamp.com:9200/twitter/doc/1?pretty=true'
+curl -XGET 'http://myes-3.t1-firecamp.com:9200/twitter/doc/2?pretty=true'
+curl -XGET 'http://myes-3.t1-firecamp.com:9200/twitter/doc/3?pretty=true'
+```
+3. Find all the tweets that kimchy posted.
+
+Using the query string: `curl -XGET 'http://myes-3.t1-firecamp.com:9200/twitter/_search?q=user:kimchy&pretty=true'`
+
+Using the JSON query language Elasticsearch provides:
+```
+curl -XGET 'http://myes-3.t1-firecamp.com:9200/twitter/_search?pretty=true' -H 'Content-Type: application/json' -d '
+{
+    "query" : {
+        "match" : { "user": "kimchy" }
+    }
+}'
+```
