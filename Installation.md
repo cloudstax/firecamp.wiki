@@ -48,12 +48,9 @@ aws cloudformation create-stack --stack-name t1 --disable-rollback --capabilitie
 ```
 
 You could also use CloudFormation UI to create a cluster:
-1. Go to [AWS CloudFormation](https://console.aws.amazon.com/cloudformation/), click "Create New Stack".
-2. "Select Template": specify the Amazon S3 template URL with "https://s3.amazonaws.com/cloudstax/firecamp/releases/0.8.0/cf-templates/firecamp-master.template", click "Next".
+1. Go to [FireCamp AWS CloudFormation](https://console.aws.amazon.com/cloudformation/home#/stacks/new?templateURL=https://s3.amazonaws.com/cloudstax/firecamp/releases/0.8.0/cf-templates/firecamp-master.template), click "Next".
 
-![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cf+select+template.png)
-
-3. "Specify Details": specify below fields, then click "Next".
+2. "Specify Details": specify below fields, then click "Next".
 * Specify the "Stack name", such as "t1".
 
   ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+StackName.png)
@@ -82,8 +79,8 @@ You could also use CloudFormation UI to create a cluster:
 
   ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+RemoteAccessCIDR.png)
 
-4. "Options": click "Next".
-5. "Review": check the acknowledge for IAM, and click "Create".
+3. "Options": click "Next".
+4. "Review": check the acknowledge for IAM, and click "Create".
 
 ![](https://s3.amazonaws.com/cloudstax/firecamp/docs/install/cfstack+AckIAM.png)
 
