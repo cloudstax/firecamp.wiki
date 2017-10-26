@@ -503,8 +503,8 @@ Now the whole stack is setup. When the record is put into the "fruits" db in Cou
 
 1. Write 2 records into CouchDB
 ```
+curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/001 -d '{ "item": "apple", "prices": 1.59 }'
 curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/002 -d '{ "item": "orange", "prices": 1.99 }'
-curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/003 -d '{ "item": "pineapple", "prices": 3.99 }'
 ```
 2. Check Logstash pipeline status, `curl myls-0.t1-firecamp.com:9600/_node/stats/pipeline?pretty`
 ```
@@ -559,7 +559,7 @@ curl -X PUT admin:changeme@mycouch-0.t1-firecamp.com:5984/fruits/003 -d '{ "item
   }
 }
 ```
-3. Query the ElasticSearch service, `curl mes-0.t1-firecamp.com:9200/couch_fruits/_search?pretty=true&q=*:*`
+3. Query the ElasticSearch service, `curl myes-0.t1-firecamp.com:9200/couch_fruits/_search?pretty=true&q=*:*`
 ```
 {
   "took" : 2,
