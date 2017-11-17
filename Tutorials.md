@@ -41,10 +41,10 @@ This is a simple tutorial about how to create a MongoDB service and how to use i
 ## Create a MongoDB service
 Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Assume the cluster name is "t1". Could create a MongoDB cluster by:
 ```
-firecamp-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -admin=dbadmin -passwd=changeme
+firecamp-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo -replicas=3 -volume-size=100 -journal-volume-size=10 -admin=dbadmin -passwd=changeme
 ```
 
-This creates a 3 replicas MongoDB ReplicaSet on 3 availability zones. Each replica has 100GB volume. The MongoDB admin is "dbadmin", password is "changeme". The DNS names of the replicas would be: mymongo-0.t1-firecamp.com, mymongo-1.t1-firecamp.com, mymongo-2.t1-firecamp.com.
+This creates a 3 replicas MongoDB ReplicaSet on 3 availability zones. Each replica has 2 volumes, 10GB volume for journal and 100GB volume for data. The MongoDB admin is "dbadmin", password is "changeme". The DNS names of the replicas would be: mymongo-0.t1-firecamp.com, mymongo-1.t1-firecamp.com, mymongo-2.t1-firecamp.com.
 
 Once the service is initialized, you could start using it. Note: MongoDB service creation is not fast, as the MongoDB initialization has many works to do. Below are the details of what MongoDB service creation does:
 1. Create the Volumes and persist the metadata to the FireCamp DB. This is usually very fast. But if AWS is slow at creating the Volume, this step will be slow as well.
@@ -139,10 +139,10 @@ This is a simple tutorial about how to create a PostgreSQL service and how to us
 ## Create a PostgreSQL service
 Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Assume the cluster name is "t1". Could create a PostgreSQL cluster by:
 ```
-firecamp-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword
+firecamp-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg -replicas=3 -volume-size=100 -journal-volume-size=10 -passwd=changeme -replication-user=repluser -replication-passwd=replpassword
 ```
 
-This creates a 3 replicas PostgreSQL on 3 availability zones. Each replica has 100GB volume. The PostgreSQL admin is "postgres", password is "changeme". The PostgreSQL replication user is "repluser", password is "replpassword". The DNS names of the replicas would be: mypg-0.t1-firecamp.com, mypg-1.t1-firecamp.com, mypg-2.t1-firecamp.com. By default the first replica, mypg-0 will be the primary.
+This creates a 3 replicas PostgreSQL on 3 availability zones. Each replica has 2 volumes, 10GB volume for journal and 100GB volume for data. The PostgreSQL admin is "postgres", password is "changeme". The PostgreSQL replication user is "repluser", password is "replpassword". The DNS names of the replicas would be: mypg-0.t1-firecamp.com, mypg-1.t1-firecamp.com, mypg-2.t1-firecamp.com. By default the first replica, mypg-0 will be the primary.
 
 PostgreSQL service creation is pretty fast. Wait till all containers are running may take some time.
 
@@ -167,10 +167,10 @@ This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", a
 ## Create a Cassandra service
 Follow the [Installation](https://github.com/cloudstax/firecamp/wiki/Installation) guide to create a 3 nodes ECS cluster across 3 availability zones. Could create a Cassandra cluster by:
 ```
-firecamp-service-cli -op=create-service -service-type=cassandra -region=us-east-1 -cluster=t1 -service-name=mycas -replicas=3 -volume-size=100
+firecamp-service-cli -op=create-service -service-type=cassandra -region=us-east-1 -cluster=t1 -service-name=mycas -replicas=3 -volume-size=100 -journal-volume-size=10
 ```
 
-This creates a 3 replicas Cassandra on 3 availability zones. Each replica has 100GB volume. The DNS names of the replicas would be: mycas-0.t1-firecamp.com, mycas-1.t1-firecamp.com, mycas-2.t1-firecamp.com.
+This creates a 3 replicas Cassandra on 3 availability zones. Each replica has 2 volumes, 10GB volume for journal and 100GB volume for data. The DNS names of the replicas would be: mycas-0.t1-firecamp.com, mycas-1.t1-firecamp.com, mycas-2.t1-firecamp.com.
 
 Below are the details of what Cassandra service creation steps:
 1. Create the Volumes and persist the metadata to the FireCamp DB. This is usually very fast. But if AWS is slow at creating the Volume, this step will be slow as well.
