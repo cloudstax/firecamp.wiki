@@ -211,7 +211,7 @@ CREATE ROLE pam WITH PASSWORD = 'password' AND LOGIN = true;
 GRANT supervisor TO pam;
 LIST ALL PERMISSIONS OF pam;
 ```
-4. Login as the new "pam" role: `cqlsh c2-2.t1-firecamp.com -u pam -p password`
+4. Login as the new "pam" role: `cqlsh mycas-2.t1-firecamp.com -u pam -p password`
 5. Insert new records:
 ```
 use test;
