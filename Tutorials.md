@@ -291,7 +291,7 @@ This tutorial assumes the cluster name is "t1", the AWS Region is "us-east-1", a
 ## Create a Redis service
 Create a Redis cluster by:
 ```
-firecamp-service-cli -op=create-service -service-type=redis -region=us-east-1 -cluster=t1 -redis-shards=3 -redis-replicas-pershard=2 -volume-size=20 -service-name=myredis -max-memory=4096 -redis-auth-pass=changeme
+firecamp-service-cli -op=create-service -service-type=redis -region=us-east-1 -cluster=t1 -redis-shards=3 -redis-replicas-pershard=2 -volume-size=20 -service-name=myredis -redis-memory-size=4096 -redis-auth-pass=changeme
 ```
 
 This creates a 3 shards Redis on 3 availability zones. Each shard has 1 master and 1 slave. The master and slave will be assigned to different availability zone, to tolerate one availability zone failure. Every container has 20GB volume. The DNS names of the members would be: 
@@ -407,7 +407,7 @@ Create a ElasticSearch cluster by:
 firecamp-service-cli -op=create-service -service-type=elasticsearch -region=us-east-1 -cluster=t1 -replicas=3 -volume-size=10 -service-name=myes
 ```
 
-This creates a 3 dedicated master nodes and 3 data nodes ElasticSearch cluster on 3 availability zones. The master nodes and data nodes will be evenly distributed to different availability zone. So the ElasticSearch service could tolerate one availability zone failure. Every node has 10GB volume. The master node DNS names are: myes-0.t1-firecamp.com, myes-1.t1-firecamp.com, myes-2.t1-firecamp.com. The data node DNS names are: myes-3.t1-firecamp.com, myes-4.t1-firecamp.com, myes-5.t1-firecamp.com.
+This creates a 3 dedicated master nodes and 3 data nodes ElasticSearch cluster on 3 availability zones. The master nodes and data nodes will be evenly distributed to different availability zone. So the ElasticSearch service could tolerate one availability zone failure. The default heap size is 2g. To change the heap size, such as 512MB for test, set -es-heap-size=512. Every node has 10GB volume. The master node DNS names are: myes-0.t1-firecamp.com, myes-1.t1-firecamp.com, myes-2.t1-firecamp.com. The data node DNS names are: myes-3.t1-firecamp.com, myes-4.t1-firecamp.com, myes-5.t1-firecamp.com.
 
 ## Check ElasticSearch Cluster 
 Launch a EC2 instance in the VPC and AppAccessSecurityGroup, which are in the output of the CloudFormation stack that launches the FireCamp cluster. Use [ElasticSearch Cluster API](https://www.elastic.co/guide/en/elasticsearch/reference/current/cluster.html) to check the cluster. The command could run against any master or data node.
