@@ -128,10 +128,10 @@ For more details, please refer to [Tutorials](https://github.com/cloudstax/firec
 ## Delete the Stateful Service
 The service could be deleted by one command. For example, to delete the MongoDB or PostgreSQL cluster, run:
 ```
-firecamp-service-cli -op=create-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo
+firecamp-service-cli -op=delete-service -service-type=mongodb -region=us-east-1 -cluster=t1 -service-name=mymongo
 ```
 ```
-firecamp-service-cli -op=create-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg
+firecamp-service-cli -op=delete-service -service-type=postgresql -region=us-east-1 -cluster=t1 -service-name=mypg
 ```
 
 **The service deletion will NOT delete the service volumes. Instead, it returns the volumes. You would need to delete the volumes by yourself.** This is to avoid the potential service deletion by mistake.
