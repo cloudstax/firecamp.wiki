@@ -42,13 +42,13 @@ Currently the template supports 2 and 3 AZs. It is recommended to use 3 AZs for 
 ```
 #!/bin/sh
 
-version=0.9.2
+version=0.9.3
 
 aws cloudformation create-stack --stack-name t1 --disable-rollback --capabilities CAPABILITY_IAM --template-url https://s3.amazonaws.com/cloudstax/firecamp/releases/$version/templates/firecamp-master.template --parameters file://stack-master.json
 ```
 
 You could also use CloudFormation UI to create a cluster:
-1. Go to [FireCamp AWS CloudFormation](https://console.aws.amazon.com/cloudformation/home#/stacks/new?templateURL=https://s3.amazonaws.com/cloudstax/firecamp/releases/0.9.2/templates/firecamp-master.template), click "Next".
+1. Go to [FireCamp AWS CloudFormation](https://console.aws.amazon.com/cloudformation/home#/stacks/new?templateURL=https://s3.amazonaws.com/cloudstax/firecamp/releases/0.9.3/templates/firecamp-master.template), click "Next".
 
 2. "Specify Details": specify below fields, then click "Next".
 * Specify the "Stack name", such as "t1".
@@ -108,7 +108,7 @@ A Bastion AutoScaleGroup is created and is the only one that could SSH to the cl
 
 After the stack is created, could ssh to the Bastion node, get the FireCamp service cli.
 
-  `wget https://s3.amazonaws.com/cloudstax/firecamp/releases/0.9.2/packages/firecamp-service-cli.tgz`
+  `wget https://s3.amazonaws.com/cloudstax/firecamp/releases/0.9.3/packages/firecamp-service-cli.tgz`
 
 ## Create the Stateful Service
 The MongoDB or PostgreSQL cluster could be simply created using the firecamp-service-cli. In case the service creation command fails, could simply retry it. **It is recommended that you should change the root user's password after the service is created.**
