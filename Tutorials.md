@@ -3,6 +3,7 @@
 * [Cassandra](https://github.com/cloudstax/firecamp/tree/master/catalog/cassandra#tutorials)
 * [ZooKeeper](https://github.com/cloudstax/firecamp/tree/master/catalog/zookeeper#tutorials)
 * [Kafka](https://github.com/cloudstax/firecamp/tree/master/catalog/kafka#tutorials)
+* [KafkaManager](https://github.com/cloudstax/firecamp/tree/master/catalog/kafkamanager#tutorials)
 * [Redis](https://github.com/cloudstax/firecamp/tree/master/catalog/redis#tutorials)
 * [CouchDB](https://github.com/cloudstax/firecamp/tree/master/catalog/couchdb#tutorials)
 * [Consul](https://github.com/cloudstax/firecamp/tree/master/catalog/consul#tutorials)
